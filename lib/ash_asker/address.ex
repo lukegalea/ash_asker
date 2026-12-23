@@ -13,7 +13,7 @@ defmodule AshAsker.Address do
   a surrogate the model shows (a row's `id`): a citation names the landed row its
   `origins` name.
 
-  **Id rules.** The fixture's rule is the composite one above. A host whose source keys
+  **Id rules.** The default rule is the composite one above. A host whose source keys
   have another shape, the procure-to-pay candidate (`docs/design/p2p-port-contract.md`,
   section 2), sets `config :ash_asker, :address, parts: [...], ids: %{type => rule}`: `parts`
   are the key's pair names in order (they include `stream`, which names the type), and a
