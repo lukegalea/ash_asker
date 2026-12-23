@@ -16,6 +16,17 @@ import Config
 config :ash, default_string_length_count: :codepoints
 
 if config_env() == :test do
+  # The package's tests are the second host: its own tables, its own actor
+  # (`AshAsker.Test.ShopHost`), the run machinery on the package's repo.
+  config :ash_asker,
+    ecto_repos: [AshAsker.Repo],
+    ash_domains: [AshAsker.Execution, AshAsker.Test.Shop],
+    host: AshAsker.Test.ShopHost
+
+  config :ash_asker, AshAsker.Repo, priv: "priv/test_repo"
+
+  config :logger, level: :warning
+
   config :ash_asker, :address,
     authority: "toollib.example",
     types: %{"tools" => "tool", "loans" => "loan"}
@@ -24,5 +35,7 @@ if config_env() == :test do
     provider: :openrouter,
     model: "test/model",
     api_key_env: "ASH_ASKER_TEST_KEY",
-    price: %{input: 0.15, output: 0.60}
+    price: %{input: 0.15, output: 0.60},
+    # No test reaches a provider: every step calls the scripted model.
+    req_llm: AshAsker.Test.ScriptedModel
 end
