@@ -34,6 +34,13 @@ The asker reads **as an actor the host declares**, through the host's own polici
 need the `AshAgent.Effects` extension with a declaration on each read it should be offered; a
 read with none is dropped from the toolset and the lint reports `no_effects_declaration`.
 
+The package's tests are the proof that a second host works: `test/second_host_test.exs` asks one
+question through the port command of an application with its own tables, its own actor and the
+procure-to-pay id rule, with a scripted stand-in for the model. They keep the run machinery's
+tables in a Postgres database (`PGPORT`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`,
+`ASH_ASKER_DATABASE`); `mix test` creates and migrates it, and `mix ash.codegen --check` keeps
+the test migrations in step with the resources.
+
 ## Configuration
 
 ```elixir

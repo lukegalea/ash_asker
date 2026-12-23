@@ -92,7 +92,7 @@ defmodule AshAsker.Answer do
       missing != [] && "missing keys: #{Enum.join(missing, ", ")}",
       not refs?(value["refs"]) &&
         ~s("refs" must be a list of source keys, each a source_record_id as the rows show it ) <>
-          "(source=..;stream=..;external_id=..;region=..)",
+          "(#{AshAsker.Address.key_shape()})",
       not (is_nil(value["gap"]) or value["gap"] in @gap_kinds) &&
         ~s("gap" must be null or one of #{Enum.join(@gap_kinds, ", ")}),
       (missing == [] and is_nil(value["answer"]) == is_nil(value["gap"])) &&

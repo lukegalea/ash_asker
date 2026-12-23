@@ -81,6 +81,13 @@ defmodule AshAsker.Address do
   @spec seed_slice(integer()) :: String.t()
   def seed_slice(seed), do: "seed-#{seed}"
 
+  @doc """
+  The shape of a source key as the host's `parts` fix it, each value shown as `dots`:
+  `source=..;stream=..;external_id=..;region=..` for the default parts.
+  """
+  @spec key_shape(String.t()) :: String.t()
+  def key_shape(dots \\ ".."), do: Enum.map_join(config().parts, ";", &"#{&1}=#{dots}")
+
   @doc "Whether `text` is a landed row's key in its one-string form."
   @spec source_key?(term()) :: boolean()
   def source_key?(text), do: match?({:ok, _}, pairs(text))

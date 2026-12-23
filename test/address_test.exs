@@ -102,4 +102,9 @@ defmodule AshAsker.AddressTest do
       assert {:error, _} = Answer.check(%{"answer" => 40}, cites?: false)
     end
   end
+
+  test "the key shape is the landing key's by default, as the model was always told it" do
+    assert AshAsker.Address.key_shape() == "source=..;stream=..;external_id=..;region=.."
+    assert AshAsker.Address.key_shape("...") == "source=...;stream=...;external_id=...;region=..."
+  end
 end

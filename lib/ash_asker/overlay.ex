@@ -95,7 +95,7 @@ defmodule AshAsker.Overlay do
 
     Every row has `origins`: the landed source rows it was projected from. Each origin's
     `source_record_id` is that source row's key, a string like
-    "source=...;stream=...;external_id=...;region=...". A row's `id` is not a key: never
+    "#{AshAsker.Address.key_shape("...")}". A row's `id` is not a key: never
     cite it or answer with it.
 
     Rules:

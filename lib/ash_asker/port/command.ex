@@ -23,7 +23,9 @@ defmodule AshAsker.Port.Command do
 
   `opts`: `:runner`, `fn text, deadline_ms -> {:ok, record_map} | {:error, message}` (the
   live asker by default), and `:wording`, the table itself (read from `--wording` by
-  default), and `:grace_ms`, how long past the limit a step may take to return.
+  default), `:guard`, a function returning `:ok` or `{:error, message}` that stands in for
+  `AshAsker.Spend.guard/0` before the live asker calls a model (a test's stand-in model needs no
+  approval), and `:grace_ms`, how long past the limit a step may take to return.
   """
 
   alias AshAsker.Spend
@@ -46,7 +48,8 @@ defmodule AshAsker.Port.Command do
          {:ok, {cq_id, params}} <- Port.request(rest),
          {:ok, wording} <- wording(args, opts),
          {:ok, text} <- Port.realise(wording, cq_id, params) do
-      runner = Keyword.get(opts, :runner, &live(args, &1, &2))
+      guard = Keyword.get(opts, :guard, &Spend.guard/0)
+      runner = Keyword.get(opts, :runner, &live(args, guard, &1, &2))
       deadline = args.timeout * 1000
 
       case await(runner, cq_id, text, deadline, Keyword.get(opts, :grace_ms, @grace_ms)) do
@@ -105,13 +108,13 @@ defmodule AshAsker.Port.Command do
 
   # --- the live asker ---------------------------------------------------------
 
-  defp live(args, question, deadline_ms) do
+  defp live(args, guard, question, deadline_ms) do
     estimate = Spend.estimate(1, AshAsker.limits()["token_budget"])
 
     with :ok <- need(args, :tenant, "--tenant ID is required"),
          :ok <- need(args, :slice, "--slice SLICE_ID is required"),
          :ok <- within_cap(estimate, args.max_cost_usd),
-         :ok <- Spend.guard(),
+         :ok <- guard.(),
          {:ok, _apps} <- Application.ensure_all_started(AshAsker.Host.current().otp_app()),
          {:ok, place} <- place(args.tenant),
          {:ok, setup} <- AshAsker.prepare(place, Overlay.regenerate(), slice: args.slice) do
