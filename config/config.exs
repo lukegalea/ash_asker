@@ -11,9 +11,11 @@ import Config
 #       model: "...",
 #       api_key_env: "OPENROUTER_API_KEY",
 #       price: %{input: 0.15, output: 0.60}
-if config_env() == :test do
-  config :ash, default_string_length_count: :codepoints
+# Codepoints is how SQL counts length, so validation agrees with the data layer. Ash reads it
+# when the run machinery's resources compile.
+config :ash, default_string_length_count: :codepoints
 
+if config_env() == :test do
   config :ash_asker, :address,
     authority: "toollib.example",
     types: %{"tools" => "tool", "loans" => "loan"}
