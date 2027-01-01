@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Lock ash 3.43.2, ash_json_api 1.9.0 and mint 1.12.2 for this repository's own builds, past their published
+  advisories. The requirements in `mix.exs` are unchanged: a host takes the fixes in its own lock.
 - A second host in the package's own tests (`AshAsker.Test.ShopHost`: its own tables, an actor
   that is a role on a struct, the procure-to-pay item id rule). It found that the text the model
   and the answer check show for a source key was always the first host's; both now follow the
